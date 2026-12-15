@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FAMILIA-VERSAO:2026-12-15b-guardiao-silencioso -->
+<!-- FAMILIA-VERSAO:2026-12-15c-whatsapp-pessoa -->
 <html lang="pt-BR">
 <head>
 <script>/*GUARDIAO-V2-SILENCIOSO sistema=familia*/
@@ -118,6 +118,10 @@ input,select{width:100%;font-size:19px;padding:13px;border:2px solid #ddd6fe;bor
 .mini.cinza{background:#e5e7eb;color:#333}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:170px;background:#1e1b2e;color:#fff;padding:14px 20px;border-radius:14px;font-size:17px;font-weight:700;display:none;z-index:50;max-width:92vw;text-align:center}
 .vazio{text-align:center;color:#777;font-size:18px;padding:28px 10px}
+.btnWhats{display:inline-block;background:#22c55e;color:#fff;text-decoration:none;border:none;border-radius:99px;padding:9px 16px;font-size:16px;font-weight:900;cursor:pointer;margin-top:8px}
+.btnWhats.add{background:#ede9fe;color:#5b21b6;font-weight:700}
+.btnWhats.mini2{padding:6px 12px;font-size:14px;margin-top:4px}
+a.btn.grandeWhats{display:block;text-align:center;background:#22c55e;color:#fff;text-decoration:none}
 </style>
 </head>
 <body>
@@ -134,14 +138,14 @@ input,select{width:100%;font-size:19px;padding:13px;border:2px solid #ddd6fe;bor
 <div id="toast"></div>
 
 <script>
-const FAMILIA_VERSAO='2026-12-15b-guardiao-silencioso';
+const FAMILIA_VERSAO='2026-12-15c-whatsapp-pessoa';
 const DB='https://pizza-perfect-de5ba-default-rtdb.firebaseio.com/familia/estado.json';
 const LS='familia_estado_v1';
 const INICIAIS=[['Vanda',1],['Vanessa'],['William'],['Keila'],['Kely'],['Paulim'],['Carla'],['Leninha'],['Weder']];
 let aba='inicio', S=null, carregouNuvem=false, sujo=false, enviando=false, timerEnvio=null;
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function estadoInicial(){return {pessoas:INICIAIS.map((p,i)=>({id:'p'+(i+1),nome:p[0],mae:!!p[1],ativo:true,upd:0})),compras:[],pagamentos:[],excluidos:[],atualizadoEm:0}}
+function estadoInicial(){return {pessoas:INICIAIS.map((p,i)=>({id:'p'+(i+1),nome:p[0],mae:!!p[1],ativo:true,whats:'',upd:0})),compras:[],pagamentos:[],excluidos:[],atualizadoEm:0}}
 function carregarLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.pessoas)return s}catch(e){}return estadoInicial()}
 S=carregarLocal();
 function salvarLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -152,6 +156,34 @@ function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 function fmtData(iso){if(!iso)return'';const p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
 function pessoa(id){return S.pessoas.find(p=>p.id===id)}
 function nomePessoa(id){const p=pessoa(id);return p?p.nome:'(removido)'}
+/* WhatsApp da pessoa: guarda só dígitos com 55; '' = sem número; null = inválido */
+function normalizarWhats(v){
+  let d=String(v||'').replace(/\D/g,'');
+  if(!d)return '';
+  if(d.startsWith('55')&&(d.length===12||d.length===13))d=d.slice(2);
+  if(d.length!==10&&d.length!==11)return null;
+  if(d[0]==='0')return null;
+  return '55'+d;
+}
+function fmtWhats(w){const d=String(w||'').replace(/\D/g,'').replace(/^55/,'');
+  if(d.length===11)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+  if(d.length===10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+  return d}
+function mascaraWhats(el){
+  let d=el.value.replace(/\D/g,'');
+  if(d.startsWith('55')&&d.length>11)d=d.slice(2);
+  d=d.slice(0,11);
+  if(d.length>6)el.value='('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4);
+  else if(d.length>2)el.value='('+d.slice(0,2)+') '+d.slice(2);
+  else if(d.length)el.value='('+d;
+  else el.value='';
+}
+function botaoWhats(p,mini){
+  if(!p)return '';
+  const w=normalizarWhats(p.whats);
+  if(w)return `<a class="btnWhats${mini?' mini2':''}" href="https://wa.me/${w}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 WhatsApp</a>`;
+  return `<button class="btnWhats add${mini?' mini2':''}" onclick="event.stopPropagation();abrirPessoa('${p.id}',true)">💬 Adicionar WhatsApp</button>`;
+}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3400)}
 
 /* divisão igual em centavos, resto distribuído um a um */
@@ -245,7 +277,7 @@ function htmlPessoa(p){
     <div class="avatar">${p.mae?'👩':'🧑'}</div>
     <div style="flex:1"><div class="nome">${esc(p.nome)}${p.mae?' (mãe)':''}${!p.ativo?' — desativado':''}</div>
     <div class="sub">Deve ${fmt(s.deve)} • Pagou ${fmt(s.pagou)}</div>
-    <div class="barra"><i style="width:${pct}%"></i></div></div>
+    <div class="barra"><i style="width:${pct}%"></i></div>${botaoWhats(p)}</div>
     <div class="falta ${s.falta?'':'ok'}">${s.falta?fmt(s.falta):'✅<br>quitado'}</div></div>`;
 }
 function telaInicio(){
@@ -329,13 +361,13 @@ function abrirCompra(id){
     const deve=q[pid]||0,pagou=pagoNaCompra(c.id,pid),falta=Math.max(0,deve-pagou);
     return `<div class="linha"><div><b style="font-size:19px">${esc(nomePessoa(pid))}</b><br>
       <span style="color:#555">deve ${fmt(deve)} • pagou ${fmt(pagou)}</span><br>
-      ${falta?'<span class="faltaTxt">falta '+fmt(falta)+'</span>':'<span class="okTxt">✅ quitado</span>'}</div>
+      ${falta?'<span class="faltaTxt">falta '+fmt(falta)+'</span>':'<span class="okTxt">✅ quitado</span>'}<br>${botaoWhats(pessoa(pid),true)}</div>
       <div class="dir">${falta?`<input id="pg-${pid}" inputmode="decimal" placeholder="${(falta/100).toFixed(2).replace('.',',')}">
       <button class="mini" onclick="registrarPagamento('${c.id}','${pid}')">Pagou</button>`:''}</div></div>`;
   }).join('');
   const pags=S.pagamentos.filter(p=>p.compraId===c.id).sort((a,b)=>b.criadoEm-a.criadoEm);
   if(pags.length){
-    h+=`<h2>Pagamentos recebidos</h2>`+pags.map(p=>`<div class="linha"><div><b>${esc(nomePessoa(p.pessoaId))}</b> pagou <b>${fmt(p.valorCentavos)}</b><br><span style="color:#555">${fmtData(p.data)}</span></div>
+    h+=`<h2>Pagamentos recebidos</h2>`+pags.map(p=>`<div class="linha"><div><b>${esc(nomePessoa(p.pessoaId))}</b> pagou <b>${fmt(p.valorCentavos)}</b><br><span style="color:#555">${fmtData(p.data)}</span><br>${botaoWhats(pessoa(p.pessoaId),true)}</div>
       <div class="dir"><button class="mini cinza" onclick="confirmar('Estornar pagamento?','Apagar o pagamento de ${fmt(p.valorCentavos)} de ${esc(nomePessoa(p.pessoaId))}?',&quot;estornarPagamento('${p.id}','${c.id}')&quot;)">Estornar</button></div></div>`).join('');
   }
   h+=`<button class="btn sec" onclick="fecharModal()">Fechar</button>
@@ -362,11 +394,13 @@ function excluirCompra(id){
   S.compras=S.compras.filter(c=>c.id!==id);S.excluidos.push(id);
   fecharModal();mudou();toast('Compra excluída');
 }
-function abrirPessoa(id){
+function abrirPessoa(id,focarWhats){
   const p=pessoa(id);if(!p)return;const s=saldoPessoa(id);
   let h=`<h2>${p.mae?'👩':'🧑'} ${esc(p.nome)}${p.mae?' (mãe)':''}</h2>
     <p style="font-size:19px">Deve no total <b>${fmt(s.deve)}</b><br>Já pagou <b>${fmt(s.pagou)}</b><br>
-    ${s.falta?'<span class="faltaTxt">Falta pagar '+fmt(s.falta)+'</span>':'<span class="okTxt">✅ Quitado</span>'}</p><h2>Compras dela</h2>`;
+    ${s.falta?'<span class="faltaTxt">Falta pagar '+fmt(s.falta)+'</span>':'<span class="okTxt">✅ Quitado</span>'}</p>
+    ${normalizarWhats(p.whats)?`<a class="btn grandeWhats" href="https://wa.me/${normalizarWhats(p.whats)}" target="_blank" rel="noopener">💬 Conversar no WhatsApp</a>`:''}
+    <h2>Compras dela</h2>`;
   const lista=S.compras.filter(c=>(c.participantes||[]).includes(id)).sort((a,b)=>b.criadoEm-a.criadoEm);
   h+=lista.length?lista.map(c=>{
     const deve=cotas(c)[id]||0,pagou=pagoNaCompra(c.id,id),falta=Math.max(0,deve-pagou);
@@ -375,27 +409,35 @@ function abrirPessoa(id){
       <div class="dir">${falta?'<span class="faltaTxt">falta '+fmt(falta)+'</span>':'<span class="okTxt">✅</span>'}</div></div>`;
   }).join(''):'<div class="vazio">Nenhuma compra ainda.</div>';
   h+=`<label>Nome</label><input id="pNome" value="${esc(p.nome)}">
-      <button class="btn" onclick="salvarNomePessoa('${id}')">Salvar nome</button>
+      <label>💬 WhatsApp (com DDD)</label><input id="pWhats" inputmode="tel" autocomplete="tel" placeholder="Ex.: (61) 99999-9999" value="${esc(fmtWhats(p.whats))}" oninput="mascaraWhats(this)">
+      <button class="btn" onclick="salvarPessoa('${id}')">Salvar nome e WhatsApp</button>
       <button class="btn sec" onclick="alternarAtivo('${id}')">${p.ativo?'Desativar (sai das próximas divisões)':'Reativar'}</button>
       <button class="btn sec" onclick="fecharModal()">Fechar</button>`;
   abrirModal(h);
+  if(focarWhats){const w=document.getElementById('pWhats');if(w){w.scrollIntoView({block:'center'});setTimeout(()=>w.focus(),150)}}
 }
-function salvarNomePessoa(id){
+function salvarPessoa(id){
   const nome=document.getElementById('pNome').value.trim();if(!nome)return toast('Coloque o nome');
-  const p=pessoa(id);p.nome=nome;p.upd=Date.now();fecharModal();mudou();toast('✅ Nome salvo');
+  const whats=normalizarWhats(document.getElementById('pWhats').value);
+  if(whats===null)return toast('⚠️ WhatsApp incompleto — coloque DDD + número, ex.: (61) 99999-9999');
+  const p=pessoa(id);p.nome=nome;p.whats=whats;p.upd=Date.now();fecharModal();mudou();
+  toast(whats?'✅ Salvo! WhatsApp '+fmtWhats(whats):'✅ Salvo (sem WhatsApp)');
 }
 function alternarAtivo(id){const p=pessoa(id);p.ativo=!p.ativo;p.upd=Date.now();fecharModal();mudou();
   toast(p.ativo?'✅ '+p.nome+' reativado':'ℹ️ '+p.nome+' desativado — histórico fica')}
 function abrirNovaPessoa(){
   abrirModal(`<h2>➕ Adicionar pessoa</h2>
     <label>Nome</label><input id="npNome" placeholder="Nome da pessoa">
+    <label>💬 WhatsApp (com DDD, opcional)</label><input id="npWhats" inputmode="tel" autocomplete="tel" placeholder="Ex.: (61) 99999-9999" oninput="mascaraWhats(this)">
     <button class="btn verde" onclick="salvarNovaPessoa()">Adicionar</button>
     <button class="btn sec" onclick="fecharModal()">Cancelar</button>`);
 }
 function salvarNovaPessoa(){
   const nome=document.getElementById('npNome').value.trim();if(!nome)return toast('Coloque o nome');
   if(S.pessoas.some(p=>p.nome.toLowerCase()===nome.toLowerCase()&&p.ativo))return toast('Já tem uma pessoa com esse nome');
-  S.pessoas.push({id:uid(),nome,mae:false,ativo:true,upd:Date.now()});
+  const whats=normalizarWhats(document.getElementById('npWhats').value);
+  if(whats===null)return toast('⚠️ WhatsApp incompleto — coloque DDD + número, ex.: (61) 99999-9999');
+  S.pessoas.push({id:uid(),nome,mae:false,ativo:true,whats,upd:Date.now()});
   fecharModal();aba='pessoas';mudou();toast('✅ '+nome+' entrou na família!');
 }
 
