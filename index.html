@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<!-- FAMILIA-VERSAO:2026-12-14a-familia -->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Família — Dividir Compras</title>
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle'%3E%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E2%80%8D%F0%9F%91%A6%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle'%3E%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E2%80%8D%F0%9F%91%A6%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Família — Dividir Compras","short_name":"Família","display":"standalone","background_color":"#f5f3ff","theme_color":"#7c3aed","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%237c3aed%27/%3E%3Ctext x=%2750%27 y=%2772%27 font-size=%2758%27 text-anchor=%27middle%27%3E%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E2%80%8D%F0%9F%91%A6%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}'>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f5f3ff;color:#1e1b2e;padding-bottom:96px}
+header{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:18px 16px 14px;text-align:center}
+header h1{font-size:26px}
+header p{opacity:.92;font-size:15px;margin-top:2px}
+#sync{font-size:14px;font-weight:700;padding:8px;text-align:center;background:#dcfce7;color:#166534}
+#sync.off{background:#fef3c7;color:#92400e}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.total{font-size:20px;text-align:center}
+.total b{display:block;font-size:38px;color:#7c3aed}
+h2{font-size:20px;margin:16px 0 10px}
+.pessoa{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer}
+.avatar{width:52px;height:52px;border-radius:50%;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.pessoa .nome{font-size:20px;font-weight:800}
+.pessoa .sub{font-size:15px;color:#555}
+.pessoa .falta{margin-left:auto;text-align:right;font-size:20px;font-weight:900;color:#dc2626}
+.pessoa .falta.ok{color:#16a34a}
+.barra{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;background:#22c55e;border-radius:99px}
+.compra{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer}
+.compra .desc{font-size:21px;font-weight:800}
+.compra .meta{font-size:15px;color:#555;margin-top:2px}
+.compra .valores{display:flex;justify-content:space-between;margin-top:10px;font-size:17px}
+.compra .valores b{font-size:20px}
+.faltaTxt{color:#dc2626;font-weight:900}.okTxt{color:#16a34a;font-weight:900}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;box-shadow:0 -2px 12px rgba(0,0,0,.12);z-index:20}
+nav button{flex:1;background:none;border:none;padding:12px 4px 16px;font-size:15px;font-weight:700;color:#666;cursor:pointer}
+nav button span{display:block;font-size:26px}
+nav button.ativo{color:#7c3aed}
+#fab{position:fixed;right:16px;bottom:92px;background:#7c3aed;color:#fff;border:none;border-radius:99px;padding:16px 22px;font-size:19px;font-weight:900;box-shadow:0 6px 18px rgba(124,58,237,.45);cursor:pointer;z-index:21}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.modal.aberto{display:flex}
+.folha{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 28px}
+.folha h2{margin-top:0}
+label{display:block;font-size:16px;font-weight:700;margin:14px 0 6px}
+input,select{width:100%;font-size:19px;padding:13px;border:2px solid #ddd6fe;border-radius:12px;background:#fff}
+.check{display:flex;align-items:center;gap:10px;font-size:19px;padding:10px 6px;border-bottom:1px solid #f1f0f7}
+.check input{width:26px;height:26px;flex:none}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-size:19px;font-weight:900;cursor:pointer;margin-top:16px;background:#7c3aed;color:#fff}
+.btn.sec{background:#ede9fe;color:#5b21b6}
+.btn.verde{background:#16a34a}
+.btn.vermelho{background:#fee2e2;color:#b91c1c}
+.linha{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f1f0f7;font-size:17px}
+.linha .dir{margin-left:auto;text-align:right}
+.linha input{width:110px;padding:10px;font-size:17px}
+.mini{border:none;border-radius:10px;padding:11px 14px;font-size:16px;font-weight:800;cursor:pointer;background:#16a34a;color:#fff}
+.mini.cinza{background:#e5e7eb;color:#333}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:170px;background:#1e1b2e;color:#fff;padding:14px 20px;border-radius:14px;font-size:17px;font-weight:700;display:none;z-index:50;max-width:92vw;text-align:center}
+.vazio{text-align:center;color:#777;font-size:18px;padding:28px 10px}
+</style>
+</head>
+<body>
+<header><h1>👨‍👩‍👧‍👦 Família</h1><p>Comprar junto e dividir para cada um</p></header>
+<div id="sync">⏳ Conectando…</div>
+<main id="tela"></main>
+<button id="fab" onclick="abrirNovaCompra()">➕ Nova compra</button>
+<nav>
+  <button id="nav-inicio" onclick="ir('inicio')"><span>🏠</span>Início</button>
+  <button id="nav-compras" onclick="ir('compras')"><span>🛒</span>Compras</button>
+  <button id="nav-pessoas" onclick="ir('pessoas')"><span>👨‍👩‍👧‍👦</span>Pessoas</button>
+</nav>
+<div class="modal" id="modal"><div class="folha" id="folha"></div></div>
+<div id="toast"></div>
+
+<script>
+const FAMILIA_VERSAO='2026-12-14a-familia';
+const DB='https://pizza-perfect-de5ba-default-rtdb.firebaseio.com/familia/estado.json';
+const LS='familia_estado_v1';
+const INICIAIS=[['Vanda',1],['Vanessa'],['William'],['Keila'],['Kely'],['Paulim'],['Carla'],['Leninha'],['Weder']];
+let aba='inicio', S=null, carregouNuvem=false, sujo=false, enviando=false, timerEnvio=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function estadoInicial(){return {pessoas:INICIAIS.map((p,i)=>({id:'p'+(i+1),nome:p[0],mae:!!p[1],ativo:true,upd:0})),compras:[],pagamentos:[],excluidos:[],atualizadoEm:0}}
+function carregarLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.pessoas)return s}catch(e){}return estadoInicial()}
+S=carregarLocal();
+function salvarLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(c){return 'R$ '+(c/100).toFixed(2).replace('.',',')}
+function parseValor(v){v=String(v||'').replace(/[R$\s]/g,'').replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isNaN(n)?0:Math.round(n*100)}
+function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtData(iso){if(!iso)return'';const p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
+function pessoa(id){return S.pessoas.find(p=>p.id===id)}
+function nomePessoa(id){const p=pessoa(id);return p?p.nome:'(removido)'}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3400)}
+
+/* divisão igual em centavos, resto distribuído um a um */
+function cotas(compra){
+  const parts=compra.participantes||[];const n=parts.length;const mapa={};
+  if(!n)return mapa;
+  const base=Math.floor(compra.totalCentavos/n), resto=compra.totalCentavos-base*n;
+  parts.forEach((id,i)=>{mapa[id]=base+(i<resto?1:0)});
+  return mapa;
+}
+function pagoNaCompra(compraId,pessoaId){return S.pagamentos.filter(p=>p.compraId===compraId&&p.pessoaId===pessoaId).reduce((a,p)=>a+p.valorCentavos,0)}
+function saldoPessoa(id){
+  let deve=0,pagou=0;
+  S.compras.forEach(c=>{const q=cotas(c)[id];if(q)deve+=q});
+  S.pagamentos.forEach(p=>{if(p.pessoaId===id)pagou+=p.valorCentavos});
+  return {deve,pagou,falta:Math.max(0,deve-pagou)};
+}
+function saldoCompra(c){
+  const pagou=S.pagamentos.filter(p=>p.compraId===c.id).reduce((a,p)=>a+p.valorCentavos,0);
+  return {pagou,falta:Math.max(0,c.totalCentavos-pagou)};
+}
+
+/* ---------- sincronização (nó isolado familia/estado) ---------- */
+function setSync(txt,off){const el=document.getElementById('sync');el.textContent=txt;el.className=off?'off':''}
+function mesclar(remoto,local){
+  if(!remoto||!remoto.pessoas)return local;
+  const excl=new Set([].concat(remoto.excluidos||[],local.excluidos||[]));
+  const unir=(a,b,chaveUpd)=>{
+    const m={};
+    [].concat(a||[],b||[]).forEach(x=>{if(!x||!x.id||excl.has(x.id))return;
+      if(!m[x.id]||(x[chaveUpd]||0)>=(m[x.id][chaveUpd]||0))m[x.id]=x});
+    return Object.values(m);
+  };
+  return {
+    pessoas:unir(remoto.pessoas,local.pessoas,'upd'),
+    compras:unir(remoto.compras,local.compras,'criadoEm'),
+    pagamentos:unir(remoto.pagamentos,local.pagamentos,'criadoEm'),
+    excluidos:[...excl],
+    atualizadoEm:Math.max(remoto.atualizadoEm||0,local.atualizadoEm||0)
+  };
+}
+async function puxar(){
+  try{
+    const r=await fetch(DB+'?cb='+Date.now());if(!r.ok)throw 0;
+    const remoto=await r.json();
+    const antes=JSON.stringify(S);
+    if(remoto&&remoto.pessoas){S=mesclar(remoto,S)}
+    carregouNuvem=true;salvarLocal();
+    if(JSON.stringify(S)!==antes)render();
+    setSync('✅ Sincronizado — igual em todos os celulares');
+    if(sujo)agendarEnvio();
+    return true;
+  }catch(e){setSync('⚠️ Sem internet — mostrando o que está neste celular, envio quando voltar',true);return false}
+}
+function agendarEnvio(){clearTimeout(timerEnvio);timerEnvio=setTimeout(enviar,600)}
+async function enviar(){
+  if(enviando||!carregouNuvem)return; /* nunca sobe antes de ler a nuvem: celular novo não apaga nada */
+  enviando=true;
+  try{
+    const r=await fetch(DB+'?cb='+Date.now());if(!r.ok)throw 0;
+    const remoto=await r.json();
+    if(remoto&&remoto.pessoas)S=mesclar(remoto,S);
+    S.atualizadoEm=Date.now();salvarLocal();
+    const r2=await fetch(DB,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
+    if(!r2.ok)throw 0;
+    sujo=false;setSync('✅ Sincronizado — igual em todos os celulares');render();
+  }catch(e){sujo=true;setSync('⚠️ Sem internet — salvo neste celular, envio sozinho quando voltar',true)}
+  enviando=false;
+}
+function mudou(){S.atualizadoEm=Date.now();salvarLocal();sujo=true;render();if(carregouNuvem)agendarEnvio();else puxar()}
+setInterval(()=>{if(!document.hidden)puxar()},5000);
+window.addEventListener('online',()=>puxar());
+
+/* auto-atualização */
+setInterval(async()=>{try{const t=await (await fetch(location.href.split('?')[0]+'?cb='+Date.now())).text();
+  const m=t.match(/FAMILIA-VERSAO:([^\s]+)/);if(m&&m[1]!==FAMILIA_VERSAO)location.reload()}catch(e){}},90000);
+
+/* ---------- telas ---------- */
+function ir(a){aba=a;render();window.scrollTo(0,0)}
+function render(){
+  ['inicio','compras','pessoas'].forEach(a=>document.getElementById('nav-'+a).className=aba===a?'ativo':'');
+  const el=document.getElementById('tela');
+  if(aba==='inicio')el.innerHTML=telaInicio();
+  else if(aba==='compras')el.innerHTML=telaCompras();
+  else el.innerHTML=telaPessoas();
+}
+function htmlPessoa(p){
+  const s=saldoPessoa(p.id);
+  const pct=s.deve?Math.min(100,Math.round(s.pagou/s.deve*100)):100;
+  return `<div class="pessoa" onclick="abrirPessoa('${p.id}')">
+    <div class="avatar">${p.mae?'👩':'🧑'}</div>
+    <div style="flex:1"><div class="nome">${esc(p.nome)}${p.mae?' (mãe)':''}${!p.ativo?' — desativado':''}</div>
+    <div class="sub">Deve ${fmt(s.deve)} • Pagou ${fmt(s.pagou)}</div>
+    <div class="barra"><i style="width:${pct}%"></i></div></div>
+    <div class="falta ${s.falta?'':'ok'}">${s.falta?fmt(s.falta):'✅<br>quitado'}</div></div>`;
+}
+function telaInicio(){
+  const totalFalta=S.pessoas.reduce((a,p)=>a+saldoPessoa(p.id).falta,0);
+  const totalCompras=S.compras.reduce((a,c)=>a+c.totalCentavos,0);
+  let h=`<div class="card total">Falta receber no total<b>${fmt(totalFalta)}</b>
+    <span style="color:#555">${S.compras.length} compra(s) • ${fmt(totalCompras)} em compras</span></div>
+    <h2>👨‍👩‍👧‍👦 Quanto cada um falta pagar</h2>`;
+  h+=S.pessoas.filter(p=>p.ativo||saldoPessoa(p.id).falta).map(htmlPessoa).join('');
+  if(!S.compras.length)h+=`<div class="vazio">Nenhuma compra ainda.<br>Toque em <b>➕ Nova compra</b> para dividir a primeira.</div>`;
+  return h;
+}
+function htmlCompra(c){
+  const s=saldoCompra(c);const n=(c.participantes||[]).length;
+  const cota=n?Math.round(c.totalCentavos/n):0;
+  return `<div class="compra" onclick="abrirCompra('${c.id}')">
+    <div class="desc">🛒 ${esc(c.descricao)}</div>
+    <div class="meta">${fmtData(c.data)} • divide entre ${n} • ${fmt(cota)} para cada${c.pagadorId?' • quem pagou: '+esc(nomePessoa(c.pagadorId)):''}</div>
+    <div class="barra"><i style="width:${c.totalCentavos?Math.min(100,Math.round(s.pagou/c.totalCentavos*100)):100}%"></i></div>
+    <div class="valores"><span>Total <b>${fmt(c.totalCentavos)}</b></span>
+    <span>${s.falta?'<span class="faltaTxt">Falta '+fmt(s.falta)+'</span>':'<span class="okTxt">✅ tudo pago</span>'}</span></div></div>`;
+}
+function telaCompras(){
+  const lista=[...S.compras].sort((a,b)=>(b.data||'').localeCompare(a.data||'')||b.criadoEm-a.criadoEm);
+  return `<h2>🛒 Compras divididas</h2>`+(lista.length?lista.map(htmlCompra).join(''):`<div class="vazio">Nenhuma compra ainda.</div>`);
+}
+function telaPessoas(){
+  return `<h2>👨‍👩‍👧‍👦 Pessoas da família</h2>`+S.pessoas.map(htmlPessoa).join('')+
+    `<button class="btn" onclick="abrirNovaPessoa()">➕ Adicionar pessoa</button>`;
+}
+
+/* ---------- modais ---------- */
+function abrirModal(html){document.getElementById('folha').innerHTML=html;document.getElementById('modal').classList.add('aberto')}
+function fecharModal(){document.getElementById('modal').classList.remove('aberto')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')fecharModal()});
+function confirmar(titulo,texto,acao){
+  abrirModal(`<h2>${titulo}</h2><p style="font-size:18px">${texto}</p>
+    <button class="btn vermelho" onclick="${acao}">Sim, confirmar</button>
+    <button class="btn sec" onclick="fecharModal()">Cancelar</button>`);
+}
+
+function abrirNovaCompra(){
+  const ativos=S.pessoas.filter(p=>p.ativo);
+  abrirModal(`<h2>🛒 Nova compra para dividir</h2>
+    <label>O que foi comprado?</label><input id="cDesc" placeholder="Ex.: Mercado, carne do churrasco…">
+    <label>Valor total (R$)</label><input id="cTotal" inputmode="decimal" placeholder="Ex.: 100,00" oninput="previaDivisao()">
+    <label>Quem pagou? (opcional)</label>
+    <select id="cPagador"><option value="">— ninguém / não sei —</option>${ativos.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select>
+    <label>Data</label><input id="cData" type="date" value="${hoje()}">
+    <label>Quem participa da divisão?</label>
+    ${ativos.map(p=>`<div class="check"><input type="checkbox" class="cPart" value="${p.id}" checked onchange="previaDivisao()"><span>${p.mae?'👩':'🧑'} ${esc(p.nome)}</span></div>`).join('')}
+    <p id="cPrevia" style="font-size:19px;font-weight:800;text-align:center;margin-top:14px"></p>
+    <button class="btn verde" onclick="salvarCompra()">Salvar compra</button>
+    <button class="btn sec" onclick="fecharModal()">Cancelar</button>`);
+  previaDivisao();
+}
+function previaDivisao(){
+  const total=parseValor(document.getElementById('cTotal').value);
+  const n=document.querySelectorAll('.cPart:checked').length;
+  document.getElementById('cPrevia').textContent=total&&n?`Divide entre ${n}: ${fmt(Math.round(total/n))} para cada um`:'';
+}
+function salvarCompra(){
+  const desc=document.getElementById('cDesc').value.trim();
+  const total=parseValor(document.getElementById('cTotal').value);
+  const parts=[...document.querySelectorAll('.cPart:checked')].map(x=>x.value);
+  if(!desc)return toast('Escreva o que foi comprado');
+  if(!total)return toast('Coloque o valor total');
+  if(!parts.length)return toast('Marque quem participa');
+  S.compras.push({id:uid(),descricao:desc,totalCentavos:total,pagadorId:document.getElementById('cPagador').value||'',
+    data:document.getElementById('cData').value||hoje(),participantes:parts,criadoEm:Date.now()});
+  fecharModal();aba='compras';mudou();toast('✅ Compra salva e dividida!');
+}
+function abrirCompra(id){
+  const c=S.compras.find(x=>x.id===id);if(!c)return;
+  const q=cotas(c);const s=saldoCompra(c);
+  let h=`<h2>🛒 ${esc(c.descricao)}</h2>
+    <p style="font-size:18px">Total <b>${fmt(c.totalCentavos)}</b> • ${fmtData(c.data)}${c.pagadorId?' • quem pagou: <b>'+esc(nomePessoa(c.pagadorId))+'</b>':''}<br>
+    ${s.falta?'<span class="faltaTxt">Falta receber '+fmt(s.falta)+'</span>':'<span class="okTxt">✅ Tudo pago</span>'}</p>
+    <h2>Quanto cada um deve e já pagou</h2>`;
+  h+=(c.participantes||[]).map(pid=>{
+    const deve=q[pid]||0,pagou=pagoNaCompra(c.id,pid),falta=Math.max(0,deve-pagou);
+    return `<div class="linha"><div><b style="font-size:19px">${esc(nomePessoa(pid))}</b><br>
+      <span style="color:#555">deve ${fmt(deve)} • pagou ${fmt(pagou)}</span><br>
+      ${falta?'<span class="faltaTxt">falta '+fmt(falta)+'</span>':'<span class="okTxt">✅ quitado</span>'}</div>
+      <div class="dir">${falta?`<input id="pg-${pid}" inputmode="decimal" placeholder="${(falta/100).toFixed(2).replace('.',',')}">
+      <button class="mini" onclick="registrarPagamento('${c.id}','${pid}')">Pagou</button>`:''}</div></div>`;
+  }).join('');
+  const pags=S.pagamentos.filter(p=>p.compraId===c.id).sort((a,b)=>b.criadoEm-a.criadoEm);
+  if(pags.length){
+    h+=`<h2>Pagamentos recebidos</h2>`+pags.map(p=>`<div class="linha"><div><b>${esc(nomePessoa(p.pessoaId))}</b> pagou <b>${fmt(p.valorCentavos)}</b><br><span style="color:#555">${fmtData(p.data)}</span></div>
+      <div class="dir"><button class="mini cinza" onclick="confirmar('Estornar pagamento?','Apagar o pagamento de ${fmt(p.valorCentavos)} de ${esc(nomePessoa(p.pessoaId))}?',&quot;estornarPagamento('${p.id}','${c.id}')&quot;)">Estornar</button></div></div>`).join('');
+  }
+  h+=`<button class="btn sec" onclick="fecharModal()">Fechar</button>
+      <button class="btn vermelho" onclick="confirmar('Excluir esta compra?','A compra e os pagamentos dela somem para todo mundo.',&quot;excluirCompra('${c.id}')&quot;)">Excluir compra</button>`;
+  abrirModal(h);
+}
+function registrarPagamento(compraId,pessoaId){
+  const c=S.compras.find(x=>x.id===compraId);if(!c)return;
+  const falta=Math.max(0,(cotas(c)[pessoaId]||0)-pagoNaCompra(compraId,pessoaId));
+  const inp=document.getElementById('pg-'+pessoaId);
+  let valor=parseValor(inp.value);if(!valor)valor=falta;
+  if(valor>falta)valor=falta;
+  if(!valor)return toast('Nada a pagar');
+  S.pagamentos.push({id:uid(),compraId,pessoaId,valorCentavos:valor,data:hoje(),criadoEm:Date.now()});
+  mudou();abrirCompra(compraId);toast('✅ Pagamento de '+fmt(valor)+' registrado!');
+}
+function estornarPagamento(id,compraId){
+  S.pagamentos=S.pagamentos.filter(p=>p.id!==id);S.excluidos.push(id);
+  mudou();abrirCompra(compraId);toast('Pagamento estornado');
+}
+function excluirCompra(id){
+  S.pagamentos.filter(p=>p.compraId===id).forEach(p=>S.excluidos.push(p.id));
+  S.pagamentos=S.pagamentos.filter(p=>p.compraId!==id);
+  S.compras=S.compras.filter(c=>c.id!==id);S.excluidos.push(id);
+  fecharModal();mudou();toast('Compra excluída');
+}
+function abrirPessoa(id){
+  const p=pessoa(id);if(!p)return;const s=saldoPessoa(id);
+  let h=`<h2>${p.mae?'👩':'🧑'} ${esc(p.nome)}${p.mae?' (mãe)':''}</h2>
+    <p style="font-size:19px">Deve no total <b>${fmt(s.deve)}</b><br>Já pagou <b>${fmt(s.pagou)}</b><br>
+    ${s.falta?'<span class="faltaTxt">Falta pagar '+fmt(s.falta)+'</span>':'<span class="okTxt">✅ Quitado</span>'}</p><h2>Compras dela</h2>`;
+  const lista=S.compras.filter(c=>(c.participantes||[]).includes(id)).sort((a,b)=>b.criadoEm-a.criadoEm);
+  h+=lista.length?lista.map(c=>{
+    const deve=cotas(c)[id]||0,pagou=pagoNaCompra(c.id,id),falta=Math.max(0,deve-pagou);
+    return `<div class="linha" onclick="abrirCompra('${c.id}')" style="cursor:pointer"><div><b>${esc(c.descricao)}</b><br>
+      <span style="color:#555">${fmtData(c.data)} • deve ${fmt(deve)} • pagou ${fmt(pagou)}</span></div>
+      <div class="dir">${falta?'<span class="faltaTxt">falta '+fmt(falta)+'</span>':'<span class="okTxt">✅</span>'}</div></div>`;
+  }).join(''):'<div class="vazio">Nenhuma compra ainda.</div>';
+  h+=`<label>Nome</label><input id="pNome" value="${esc(p.nome)}">
+      <button class="btn" onclick="salvarNomePessoa('${id}')">Salvar nome</button>
+      <button class="btn sec" onclick="alternarAtivo('${id}')">${p.ativo?'Desativar (sai das próximas divisões)':'Reativar'}</button>
+      <button class="btn sec" onclick="fecharModal()">Fechar</button>`;
+  abrirModal(h);
+}
+function salvarNomePessoa(id){
+  const nome=document.getElementById('pNome').value.trim();if(!nome)return toast('Coloque o nome');
+  const p=pessoa(id);p.nome=nome;p.upd=Date.now();fecharModal();mudou();toast('✅ Nome salvo');
+}
+function alternarAtivo(id){const p=pessoa(id);p.ativo=!p.ativo;p.upd=Date.now();fecharModal();mudou();
+  toast(p.ativo?'✅ '+p.nome+' reativado':'ℹ️ '+p.nome+' desativado — histórico fica')}
+function abrirNovaPessoa(){
+  abrirModal(`<h2>➕ Adicionar pessoa</h2>
+    <label>Nome</label><input id="npNome" placeholder="Nome da pessoa">
+    <button class="btn verde" onclick="salvarNovaPessoa()">Adicionar</button>
+    <button class="btn sec" onclick="fecharModal()">Cancelar</button>`);
+}
+function salvarNovaPessoa(){
+  const nome=document.getElementById('npNome').value.trim();if(!nome)return toast('Coloque o nome');
+  if(S.pessoas.some(p=>p.nome.toLowerCase()===nome.toLowerCase()&&p.ativo))return toast('Já tem uma pessoa com esse nome');
+  S.pessoas.push({id:uid(),nome,mae:false,ativo:true,upd:Date.now()});
+  fecharModal();aba='pessoas';mudou();toast('✅ '+nome+' entrou na família!');
+}
+
+render();puxar();
+</script>
+</body>
+</html>
