@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FAMILIA-VERSAO:2026-12-15c-whatsapp-pessoa -->
+<!-- FAMILIA-VERSAO:2026-12-16-auditoria-cache-sync -->
 <html lang="pt-BR">
 <head>
 <script>/*GUARDIAO-V2-SILENCIOSO sistema=familia*/
@@ -138,7 +138,7 @@ a.btn.grandeWhats{display:block;text-align:center;background:#22c55e;color:#fff;
 <div id="toast"></div>
 
 <script>
-const FAMILIA_VERSAO='2026-12-15c-whatsapp-pessoa';
+const FAMILIA_VERSAO='2026-12-16-auditoria-cache-sync';
 const DB='https://pizza-perfect-de5ba-default-rtdb.firebaseio.com/familia/estado.json';
 const LS='familia_estado_v1';
 const INICIAIS=[['Vanda',1],['Vanessa'],['William'],['Keila'],['Kely'],['Paulim'],['Carla'],['Leninha'],['Weder']];
@@ -230,7 +230,12 @@ async function puxar(){
     const r=await fetch(DB+'?cb='+Date.now());if(!r.ok)throw 0;
     const remoto=await r.json();
     const antes=JSON.stringify(S);
-    if(remoto&&remoto.pessoas){S=mesclar(remoto,S)}
+    if(remoto&&remoto.pessoas){S=mesclar(remoto,S);
+      /* se o mesclado tem algo que a nuvem não tem (envio sobrescrito por
+         outro celular), marca para reenviar: nada some em silêncio */
+      const idsR=new Set([].concat(remoto.pessoas||[],remoto.compras||[],remoto.pagamentos||[]).map(x=>x&&x.id));
+      if([].concat(S.pessoas,S.compras,S.pagamentos).some(x=>!idsR.has(x.id))||
+         (S.excluidos||[]).some(id=>!(remoto.excluidos||[]).includes(id)))sujo=true;}
     carregouNuvem=true;salvarLocal();
     if(JSON.stringify(S)!==antes)render();
     setSync('✅ Sincronizado — igual em todos os celulares');
@@ -257,9 +262,22 @@ function mudou(){S.atualizadoEm=Date.now();salvarLocal();sujo=true;render();if(c
 setInterval(()=>{if(!document.hidden)puxar()},5000);
 window.addEventListener('online',()=>puxar());
 
-/* auto-atualização */
-setInterval(async()=>{try{const t=await (await fetch(location.href.split('?')[0]+'?cb='+Date.now())).text();
-  const m=t.match(/FAMILIA-VERSAO:([^\s]+)/);if(m&&m[1]!==FAMILIA_VERSAO)location.reload()}catch(e){}},90000);
+/* auto-atualização sem cache: reload comum servia a cópia velha do celular
+   e recarregava de novo a cada 90s. Navega para ?v=<nova>&cb=<hora> (cache
+   nunca viu), 1 tentativa/2min por versão, sem interromper modal/digitação. */
+async function checarVersaoFamilia(){try{
+  if(document.getElementById('modal').classList.contains('aberto'))return;
+  const a=document.activeElement;if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName))return;
+  const t=await (await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'})).text();
+  const m=t.match(/FAMILIA-VERSAO:([^\s<]+)/);if(!m||m[1]===FAMILIA_VERSAO)return;
+  let alvo='',ts=0;try{alvo=sessionStorage.getItem('familia_upd_alvo')||'';ts=+sessionStorage.getItem('familia_upd_ts')||0}catch(e){}
+  if(alvo===m[1]&&Date.now()-ts<120000)return;
+  try{sessionStorage.setItem('familia_upd_alvo',m[1]);sessionStorage.setItem('familia_upd_ts',String(Date.now()))}catch(e){}
+  salvarLocal();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&cb='+Date.now());
+ }catch(e){}}
+setTimeout(checarVersaoFamilia,4000);setInterval(checarVersaoFamilia,90000);
+try{const _qv=new URLSearchParams(location.search).get('v');
+ if(_qv===FAMILIA_VERSAO){history.replaceState(null,'',location.pathname);sessionStorage.removeItem('familia_upd_alvo')}}catch(e){}
 
 /* ---------- telas ---------- */
 function ir(a){aba=a;render();window.scrollTo(0,0)}
@@ -374,13 +392,17 @@ function abrirCompra(id){
       <button class="btn vermelho" onclick="confirmar('Excluir esta compra?','A compra e os pagamentos dela somem para todo mundo.',&quot;excluirCompra('${c.id}')&quot;)">Excluir compra</button>`;
   abrirModal(h);
 }
+let _ultimoPagamento='',_ultimoPagamentoTs=0;
 function registrarPagamento(compraId,pessoaId){
+  const _chavePag=compraId+'|'+pessoaId;
+  if(_ultimoPagamento===_chavePag&&Date.now()-(_ultimoPagamentoTs||0)<900)return; /* toque duplo não duplica */
   const c=S.compras.find(x=>x.id===compraId);if(!c)return;
   const falta=Math.max(0,(cotas(c)[pessoaId]||0)-pagoNaCompra(compraId,pessoaId));
   const inp=document.getElementById('pg-'+pessoaId);
   let valor=parseValor(inp.value);if(!valor)valor=falta;
   if(valor>falta)valor=falta;
   if(!valor)return toast('Nada a pagar');
+  _ultimoPagamento=_chavePag;_ultimoPagamentoTs=Date.now();
   S.pagamentos.push({id:uid(),compraId,pessoaId,valorCentavos:valor,data:hoje(),criadoEm:Date.now()});
   mudou();abrirCompra(compraId);toast('✅ Pagamento de '+fmt(valor)+' registrado!');
 }
